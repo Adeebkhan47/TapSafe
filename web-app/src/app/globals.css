@@ -1,0 +1,186 @@
+@import "tailwindcss";
+
+:root {
+  /* Centralized AV-SAFE Design System Tokens */
+  --primary: #1463FF;
+  --primary-hover: #0D52DD;
+  --deep-navy: #0B1933;
+  --heading-text: #101D36;
+  --body-text: #64748B;
+  --bg-main: #FFFFFF;
+  --bg-soft: #F3F7FF;
+  --border-light: #E5ECF5;
+  --success-green: #10B981;
+  --danger-red: #EF4444;
+  
+  /* Additional Accents */
+  --accent-cyan: #00C2FF;
+  --surface-white: #FFFFFF;
+  --surface-card: #FFFFFF;
+}
+
+@theme {
+  --color-primary: #1463FF;
+  --color-primary-hover: #0D52DD;
+  --color-navy: #0B1933;
+  --color-navy-dark: #071021;
+  --color-heading: #101D36;
+  --color-body: #64748B;
+  --color-border-subtle: #E5ECF5;
+  
+  --color-bg-primary: #FFFFFF;
+  --color-bg-secondary: #F3F7FF;
+  --color-bg-soft: #F3F7FF;
+  --color-bg-card: #FFFFFF;
+  
+  --color-text-primary: #101D36;
+  --color-text-secondary: #64748B;
+  --color-text-muted: #94A3B8;
+  
+  --color-safe: #10B981;
+  --color-warning: #F59E0B;
+  --color-danger: #EF4444;
+  --color-scanning: #1463FF;
+  --color-info: #1463FF;
+  --color-accent: #00C2FF;
+
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-heading: var(--font-inter), var(--font-poppins), sans-serif;
+  --font-mono: var(--font-jetbrains-mono), monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  
+  body {
+    background-color: #FFFFFF;
+    color: #101D36;
+    font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-inter), var(--font-poppins), system-ui, sans-serif;
+    color: #101D36;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Custom Scrollbar Styles for Enterprise Look */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #F3F7FF;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+/* Custom scanning animations and radar sweeps */
+@keyframes radar-sweep {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes scanning-bar {
+  0% {
+    top: 0%;
+  }
+  50% {
+    top: 100%;
+  }
+  100% {
+    top: 0%;
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.96);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.25;
+  }
+  100% {
+    transform: scale(1.18);
+    opacity: 0;
+  }
+}
+
+@keyframes float-slow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-radar-sweep {
+  animation: radar-sweep 4s linear infinite;
+}
+
+.animate-scanning-bar {
+  animation: scanning-bar 3s ease-in-out infinite;
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 2.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+
+.animate-float {
+  animation: float-slow 4s ease-in-out infinite;
+}
+
+/* Subtle glow utilities */
+.glow-blue {
+  box-shadow: 0 0 40px -10px rgba(20, 99, 255, 0.25);
+}
+
+.glow-card {
+  box-shadow: 0 10px 30px -10px rgba(11, 25, 51, 0.06);
+}
+
+/* Hide scrollbars but keep functionality */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Hide Clerk branding, development badges and footer watermark */
+.cl-internal-b3fm6y,
+.cl-footerAction__signIn,
+.cl-footerAction__signUp,
+.cl-developmentModeBadge,
+.cl-watermark,
+.cl-internal-10ky91s,
+.cl-internal-1dauvpw,
+[data-localization-key="developmentMode"],
+div:has(> a[href*="clerk.com"]),
+a[href*="clerk.com"] {
+  display: none !important;
+}
+
+/* Clean Apple styling for Clerk inputs & button elements */
+.cl-card {
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.05), 0 20px 40px -15px rgba(0, 0, 0, 0.03) !important;
+}
+

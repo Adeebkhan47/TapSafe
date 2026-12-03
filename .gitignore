@@ -1,0 +1,85 @@
+# Dependencies
+/node_modules
+web-app/node_modules/
+**/node_modules/
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# Testing & Coverage
+/coverage
+.pytest_cache/
+*/.pytest_cache/
+
+# Next.js & Build Outputs
+/.next/
+web-app/.next/
+/out/
+web-app/out/
+/build
+
+# Environment Variables & Secrets
+.env*
+!.env.example
+*.pem
+*.key
+*.cert
+
+# Vercel & Deployments
+.vercel
+
+# TypeScript & Metadata
+*.tsbuildinfo
+next-env.d.ts
+
+# Android Build & IDE files
+/android-app/.gradle/
+/android-app/app/build/
+/android-app/build/
+/android-app/local.properties
+/android-app/.idea/caches/
+/android-app/.idea/deploymentTargetSelector.xml
+/android-app/.idea/runConfigurations.xml
+*.apk
+*.aab
+
+# Python Virtual Environments & Bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+*/.venv/
+venv/
+*/venv/
+
+# Large Datasets and Trained Model Artifacts (never commit to git)
+*.zip
+*.tar.gz
+*.parquet
+*.joblib
+*.pkl
+backend/ml/datasets/*.csv
+backend/ml/datasets/splits/
+backend/ml/datasets/processed/
+backend/ml/datasets/raw/
+backend/ml/models/checkpoints/
+backend/ml/models/trained/
+ml-service/datasets/*.csv
+ml-service/datasets/splits/
+ml-service/datasets/processed/
+ml-service/datasets/raw/
+ml-service/models/checkpoints/
+ml-service/models/trained/
+
+# OS and Editor Clutter
+.DS_Store
+*/.DS_Store
+*.swp
+*.swo
+.vscode/
+.idea/
+.update

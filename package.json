@@ -1,0 +1,32 @@
+{
+  "name": "tapsafe",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm --prefix web-app run dev",
+    "build": "npm --prefix web-app run build",
+    "start": "npm --prefix web-app run start",
+    "lint": "npm --prefix web-app run lint",
+    "test": "node --test testing/**/*.js"
+  },
+  "dependencies": {
+    "@clerk/backend": "^3.33.1",
+    "@clerk/nextjs": "^7.10.10",
+    "framer-motion": "^12.42.2",
+    "html5-qrcode": "^2.3.8",
+    "lucide-react": "^1.23.0",
+    "mongoose": "^9.7.3",
+    "next": "16.2.10",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "recharts": "^3.9.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.10",
+    "postcss": "^8.5.16",
+    "tailwindcss": "^4"
+  }
+}
