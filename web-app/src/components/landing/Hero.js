@@ -253,7 +253,7 @@ export default function Hero() {
                 <span>Launch TapSafe Console</span>
               </Link>
               <a
-                href="/av_safe_architecture.html"
+                href="/tapsafe_architecture.html"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#1463FF] text-xs sm:text-sm font-semibold px-4 py-2.5 transition-all shadow-sm"

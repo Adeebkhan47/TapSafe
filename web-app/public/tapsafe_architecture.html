@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TapSafe | Web-Only Phishing Investigation &amp; Containment Architecture</title>
+<style>
+  :root {
+    --bg: #07111f;
+    --panel: #0c1b2d;
+    --line: #27435f;
+    --text: #edf6ff;
+    --muted: #a7bfd6;
+    --cyan: #39d5ef;
+    --blue: #5797ff;
+    --purple: #ad8cff;
+    --green: #51dfae;
+    --orange: #ffb86b;
+    --red: #ff7188;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    color: var(--text);
+    background:
+      radial-gradient(circle at 15% 0%, rgba(57,213,239,.12), transparent 30%),
+      radial-gradient(circle at 90% 20%, rgba(87,151,255,.12), transparent 28%),
+      var(--bg);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  .page { max-width: 1440px; margin: auto; padding: 30px 22px 42px; }
+  header { text-align: center; margin-bottom: 24px; }
+  .eyebrow { color: var(--cyan); text-transform: uppercase; letter-spacing: .22em; font-size: 11px; font-weight: 800; }
+  h1 { margin: 9px 0 7px; font-size: clamp(28px, 4vw, 44px); letter-spacing: -.03em; }
+  h1 span { color: var(--cyan); }
+  .subtitle { color: var(--muted); margin: 0; font-size: 14px; }
+  .toolbar { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 20px 0 24px; }
+  button {
+    border: 1px solid #345571; background: #10243a; color: var(--text);
+    padding: 9px 14px; border-radius: 9px; font: inherit; font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: .2s ease;
+  }
+  button:hover, button.active { border-color: var(--cyan); color: var(--cyan); transform: translateY(-1px); }
+  .section {
+    position: relative; border: 1px solid var(--line); border-radius: 16px;
+    background: linear-gradient(135deg, rgba(16,36,58,.94), rgba(8,23,39,.96));
+    padding: 18px; margin-bottom: 18px; box-shadow: 0 14px 40px rgba(0,0,0,.16);
+  }
+  .section-heading { display: flex; align-items: center; gap: 11px; margin-bottom: 15px; flex-wrap: wrap; }
+  .num {
+    display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px;
+    color: var(--cyan); background: rgba(57,213,239,.12); border: 1px solid rgba(57,213,239,.4);
+    font-size: 13px; font-weight: 900;
+  }
+  h2 { font-size: 16px; margin: 0; }
+  .section-sub { margin-left: auto; color: var(--muted); font-size: 11px; }
+  .grid { display: grid; gap: 12px; }
+  .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .node {
+    min-width: 0; border: 1px solid #294660; border-radius: 12px; padding: 13px;
+    background: rgba(5,17,30,.72); transition: border-color .2s, transform .2s, opacity .2s;
+    cursor: pointer;
+  }
+  .node:hover { border-color: var(--cyan); transform: translateY(-2px); }
+  .node h3 { margin: 0 0 7px; font-size: 12px; line-height: 1.35; }
+  .node p { color: var(--muted); font-size: 11px; line-height: 1.55; margin: 0; }
+  .node ul { color: var(--muted); margin: 7px 0 0; padding-left: 15px; font-size: 11px; line-height: 1.65; }
+  .tag { display: inline-block; border-radius: 5px; padding: 3px 6px; font-size: 9px; font-weight: 800; letter-spacing: .04em; margin-bottom: 8px; }
+  .tag.cyan { color: var(--cyan); background: rgba(57,213,239,.1); }
+  .tag.blue { color: var(--blue); background: rgba(87,151,255,.1); }
+  .tag.purple { color: var(--purple); background: rgba(173,140,255,.1); }
+  .tag.green { color: var(--green); background: rgba(81,223,174,.1); }
+  .tag.orange { color: var(--orange); background: rgba(255,184,107,.1); }
+  .tag.red { color: var(--red); background: rgba(255,113,136,.1); }
+  .flow {
+    display: flex; align-items: center; justify-content: center; gap: 12px; color: var(--cyan);
+    padding: 4px 0 18px; font-size: 10px; text-transform: uppercase; letter-spacing: .12em; font-weight: 800;
+  }
+  .flow:before, .flow:after { content: ""; height: 1px; width: min(16%, 160px); background: linear-gradient(90deg, transparent, var(--cyan)); }
+  .flow:after { transform: scaleX(-1); }
+  .endpoint-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; justify-content: center; }
+  .endpoint { border: 1px solid #2d4d6b; color: #c5d9ef; padding: 5px 8px; border-radius: 6px; font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .dimmed .node { opacity: .2; }
+  .dimmed .node.focus { opacity: 1; border-color: var(--cyan); box-shadow: 0 0 0 1px rgba(57,213,239,.25); }
+  .footer { text-align: center; color: #718ba4; font-size: 11px; margin-top: 20px; }
+  @media (max-width: 900px) { .grid-4, .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="eyebrow">TapSafe Web-Only Security Architecture</div>
+    <h1>TapSafe <span>Investigation &amp; Containment</span></h1>
+    <p class="subtitle">Next.js 16 Web Console · Explainable Risk Engine · Connection-Time SSRF Guard · Disposable Remote Browser Worker</p>
+  </header>
+
+  <div class="toolbar">
+    <button class="active" data-filter="all">All Layers</button>
+    <button data-filter="intake">1. Web Intake</button>
+    <button data-filter="analysis">2. Risk &amp; SSRF Engine</button>
+    <button data-filter="sandbox">3. Disposable Sandbox</button>
+    <button data-filter="storage">4. Lab &amp; Persistence</button>
+  </div>
+
+  <div id="diagram">
+    <!-- 1. WEB INTAKE -->
+    <div class="section">
+      <div class="section-heading">
+        <span class="num">01</span>
+        <h2>Web Intake &amp; Presentation Layer</h2>
+        <span class="section-sub">web-app/ (Next.js 16 App Router · React 19 · Clerk Auth)</span>
+      </div>
+      <div class="grid grid-4">
+        <div class="node" data-layer="intake">
+          <span class="tag cyan">INTAKE UI</span>
+          <h3>URL, Message &amp; QR Submission</h3>
+          <p><code>UrlCheckerTab.js</code> &amp; <code>QrScanner.js</code> accept pasted links, suspicious SMS/WhatsApp/email text, and QR images.</p>
+        </div>
+        <div class="node" data-layer="intake">
+          <span class="tag blue">EVIDENCE VIEW</span>
+          <h3>Explainable Verdict &amp; Limitations</h3>
+          <p>Displays TapSafe verdicts (<em>Known malicious</em>, <em>High risk</em>, <em>Suspicious</em>, <em>No known indicators</em>, <em>Unable to assess</em>) with explicit safety disclaimer.</p>
+        </div>
+        <div class="node" data-layer="intake">
+          <span class="tag purple">REMOTE VIEWER</span>
+          <h3>SafeSandboxModal</h3>
+          <p>Renders real PNG screenshots from the disposable worker, allowlisted scroll/test controls, and observed enforcement events.</p>
+        </div>
+        <div class="node" data-layer="intake">
+          <span class="tag green">REPORT EXPORT</span>
+          <h3>Sanitized Evidence Export</h3>
+          <p>Exports privacy-redacted JSON reports containing policy version, redacted URLs, observed events, and cleanup confirmation.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="flow">Trust Boundary 1 · Input Validation &amp; Secret Redaction</div>
+
+    <!-- 2. ANALYSIS & SSRF -->
+    <div class="section">
+      <div class="section-heading">
+        <span class="num">02</span>
+        <h2>Normalization, SSRF Guard &amp; Risk Engine</h2>
+        <span class="section-sub">backend/middleware/ · backend/services/ · /api/analyze</span>
+      </div>
+      <div class="grid grid-3">
+        <div class="node" data-layer="analysis">
+          <span class="tag red">SCHEME &amp; IP GUARD</span>
+          <h3>urlValidation.js</h3>
+          <ul>
+            <li>Rejects <code>javascript:</code>, <code>file:</code>, <code>data:</code>, <code>intent:</code> before normalization</li>
+            <li>Blocks private/reserved IPv4 &amp; IPv6 (including hex-mapped <code>::ffff:</code>, ULA, link-local, metadata)</li>
+            <li>Redacts tokens/OTPs/passwords in query params &amp; fragments</li>
+          </ul>
+        </div>
+        <div class="node" data-layer="analysis">
+          <span class="tag orange">EVIDENCE ENGINE</span>
+          <h3>tapsafeAnalyzer.js &amp; phishingEngine.js</h3>
+          <ul>
+            <li>24-feature logistic ML + lexical &amp; IDN homograph checks</li>
+            <li>Social-engineering urgency, OTP/payment lures &amp; brand mismatch</li>
+            <li>Raw message text not retained by default</li>
+          </ul>
+        </div>
+        <div class="node" data-layer="analysis">
+          <span class="tag blue">CONNECTION-TIME PROBE</span>
+          <h3>/api/analyze (safeDnsLookup)</h3>
+          <ul>
+            <li>Validates resolved IPs at actual socket connection time</li>
+            <li>Hop-by-hop redirect validation (max 5 hops)</li>
+            <li>TLS certificate &amp; static form inspection</li>
+          </ul>
+        </div>
+      </div>
+      <div class="endpoint-row">
+        <span class="endpoint">POST /api/analyze</span>
+        <span class="endpoint">GET/POST /api/sandbox/sessions</span>
+        <span class="endpoint">GET/POST/DELETE /api/sandbox/sessions/[id]</span>
+        <span class="endpoint">GET /api/lab-fixtures/[slug]</span>
+        <span class="endpoint">GET/POST /api/history</span>
+      </div>
+    </div>
+
+    <div class="flow">Trust Boundary 2 · Isolated Disposable Browser Worker</div>
+
+    <!-- 3. SANDBOX -->
+    <div class="section">
+      <div class="section-heading">
+        <span class="num">03</span>
+        <h2>Disposable Remote Browser Sandbox</h2>
+        <span class="section-sub">backend/services/sandboxManager.js · sandboxWorker.js (CDP)</span>
+      </div>
+      <div class="grid grid-4">
+        <div class="node" data-layer="sandbox">
+          <span class="tag cyan">CONTROLLER</span>
+          <h3>SandboxManager</h3>
+          <p>Enforces fail-closed startup, 3-session concurrency cap, 120s wall-clock TTL, and blocks arbitrary public URLs in lab-only mode.</p>
+        </div>
+        <div class="node" data-layer="sandbox">
+          <span class="tag red">EGRESS BOUNDARY</span>
+          <h3>CDP Fetch Interception</h3>
+          <p>Every request and redirect is intercepted via <code>Fetch.enable</code>. In <code>lab_only</code> mode, only <code>/api/lab-fixtures/*</code> is allowed.</p>
+        </div>
+        <div class="node" data-layer="sandbox">
+          <span class="tag orange">ACTION CONTAINMENT</span>
+          <h3>Forms, Downloads &amp; Permissions</h3>
+          <p>Blocks form submissions (without reading values), denies downloads, closes popups, and blocks clipboard, geolocation, camera &amp; notifications.</p>
+        </div>
+        <div class="node" data-layer="sandbox">
+          <span class="tag green">EPHEMERAL LIFECYCLE</span>
+          <h3>Fresh Profile &amp; Cleanup</h3>
+          <p>Spawns headless Chromium/Edge with a fresh temporary <code>--user-data-dir</code> and confirms deletion on close or timeout.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="flow">Synthetic Lab Fixtures &amp; Optional Persistence</div>
+
+    <!-- 4. LAB & PERSISTENCE -->
+    <div class="section">
+      <div class="section-heading">
+        <span class="num">04</span>
+        <h2>Synthetic Containment Lab &amp; Storage</h2>
+        <span class="section-sub">syntheticLabFixtures.js · MongoDB / Local Fallback</span>
+      </div>
+      <div class="grid grid-2">
+        <div class="node" data-layer="storage">
+          <span class="tag purple">LAB FIXTURES</span>
+          <h3>6 Controlled Containment Fixtures</h3>
+          <p><code>benign-portal</code>, <code>lookalike-login</code>, <code>credential-trap</code>, <code>redirect-chain</code>, <code>download-lure</code>, and <code>canary-ssrf</code> validate real blocking without touching live malware.</p>
+        </div>
+        <div class="node" data-layer="storage">
+          <span class="tag green">PERSISTENCE</span>
+          <h3>Privacy-Minimal History &amp; Audit</h3>
+          <p>MongoDB (Mongoose) or local browser fallback stores redacted URLs, verdicts, and user-scoped history; raw pasted messages are not stored.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">TapSafe Web-Only Architecture · Click any card or use layer buttons above to highlight components</div>
+</div>
+
+<script>
+  const buttons = document.querySelectorAll('.toolbar button');
+  const nodes = document.querySelectorAll('.node[data-layer]');
+  const diagram = document.getElementById('diagram');
+
+  function setFilter(layer) {
+    buttons.forEach((b) => b.classList.toggle('active', b.dataset.filter === layer));
+    if (layer === 'all') {
+      diagram.classList.remove('dimmed');
+      nodes.forEach((n) => n.classList.remove('focus'));
+      return;
+    }
+    diagram.classList.add('dimmed');
+    nodes.forEach((n) => n.classList.toggle('focus', n.dataset.layer === layer));
+  }
+
+  buttons.forEach((b) => b.addEventListener('click', () => setFilter(b.dataset.filter)));
+  nodes.forEach((n) => n.addEventListener('click', () => setFilter(n.dataset.layer)));
+</script>
+</body>
+</html>
+

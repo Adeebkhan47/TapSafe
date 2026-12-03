@@ -55,7 +55,7 @@ export default function ThreatDashboard() {
 
             {/* Paragraph */}
             <p className="mt-4 text-sm sm:text-base text-[#64748B] leading-relaxed max-w-lg">
-              SecureOS uses advanced AI and real-time threat intelligence to catch phishing links, malicious websites and email threats — so you can browse, work and communicate without worry.
+              TapSafe combines evidence-based phishing analysis with a disposable remote browser worker so you can investigate suspicious links, messages, and QR codes safely.
             </p>
 
             {/* 4 Green Check Benefits */}
