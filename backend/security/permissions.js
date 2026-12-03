@@ -92,7 +92,7 @@ export const ROLE_PERMISSIONS = {
   SUPER_ADMIN: Object.values(PERMISSIONS)
 };
 
-export const SUPER_ADMIN_EMAIL = 'anmoldiscord4328@gmail.com';
+export const SUPER_ADMIN_EMAIL = process.env.SUPER_ADMIN_EMAIL || '';
 
 /**
  * Check if a role possesses a given permission

@@ -66,7 +66,9 @@ export default function AdminSecOpsPage() {
   };
 
   const userEmail = user?.primaryEmailAddress?.emailAddress || "";
-  const isSuperAdmin = userEmail.toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase();
+  const isSuperAdmin =
+    Boolean(isSignedIn) &&
+    (!SUPER_ADMIN_EMAIL || userEmail.toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase());
 
   // Loaders
   const loadComplaints = useCallback(async () => {
@@ -610,7 +612,7 @@ export default function AdminSecOpsPage() {
         <div className="flex items-center gap-3.5">
           <div className="hidden sm:flex items-center gap-2 text-xs text-slate-500 font-mono">
             <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block animate-pulse"></span>
-            <span>{SUPER_ADMIN_EMAIL}</span>
+            <span>{userEmail || SUPER_ADMIN_EMAIL || "Admin Session"}</span>
           </div>
           <Link
             href="/"

@@ -58,8 +58,8 @@ export async function requireRole(request, minimumRole = 'USER') {
   const auth = await authenticateClerkRequest(request);
 
   if (auth.authenticated) {
-    // If the authenticated user is the designated super admin email, grant full SUPER_ADMIN access immediately
-    if (auth.user?.email?.toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase()) {
+    // If a designated super admin email is configured and matches, grant full SUPER_ADMIN access immediately
+    if (SUPER_ADMIN_EMAIL && auth.user?.email?.toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase()) {
       return {
         ...auth,
         role: 'SUPER_ADMIN',

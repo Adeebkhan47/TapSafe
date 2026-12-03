@@ -120,8 +120,9 @@ export async function authenticateClerkRequest(request) {
           const lastName = clerkUser?.lastName || '';
           const imageUrl = clerkUser?.imageUrl || '';
 
-          // Auto-promote specified Super-Admin email
-          if (email && email.toLowerCase() === 'anmoldiscord4328@gmail.com') {
+          // Auto-promote configured Super-Admin email if set
+          const configuredAdminEmail = (process.env.SUPER_ADMIN_EMAIL || '').toLowerCase();
+          if (email && configuredAdminEmail && email.toLowerCase() === configuredAdminEmail) {
             role = 'SUPER_ADMIN';
           } else {
             // Check if metadata specifies role
@@ -155,7 +156,8 @@ export async function authenticateClerkRequest(request) {
       try {
         const clerkUser = await clerk.users.getUser(clerkUserId).catch(() => null);
         const email = clerkUser?.emailAddresses?.[0]?.emailAddress || '';
-        if (email && email.toLowerCase() === 'anmoldiscord4328@gmail.com') {
+        const configuredAdminEmail = (process.env.SUPER_ADMIN_EMAIL || '').toLowerCase();
+        if (email && configuredAdminEmail && email.toLowerCase() === configuredAdminEmail) {
           role = 'SUPER_ADMIN';
           if (!localUser) {
             localUser = {
