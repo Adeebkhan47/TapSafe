@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
@@ -25,6 +25,11 @@ export default function Hero() {
   const [urlInput, setUrlInput] = useState("");
   const [isScanning, setIsScanning] = useState(false);
   const [scanResult, setScanResult] = useState(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    Promise.resolve().then(() => setMounted(true));
+  }, []);
 
   const handleScan = (e) => {
     e.preventDefault();
@@ -74,8 +79,8 @@ export default function Hero() {
           
           {/* ============ LEFT COLUMN: HERO CONTENT ============ */}
           <motion.div 
-            initial="hidden"
-            animate="visible"
+            initial={false}
+            animate={mounted ? "visible" : undefined}
             className="lg:col-span-6 xl:col-span-5 flex flex-col justify-center text-left z-10"
           >
             
@@ -119,6 +124,9 @@ export default function Hero() {
                   placeholder="Paste URL to inspect (e.g. https://paypal-account-verify.net)"
                   value={urlInput}
                   onChange={(e) => setUrlInput(e.target.value)}
+                  autoComplete="off"
+                  data-lpignore="true"
+                  suppressHydrationWarning
                   className="w-full bg-transparent py-2.5 pr-3 text-xs sm:text-sm text-[#0B1933] placeholder-[#94A3B8] outline-none font-medium"
                   aria-label="URL to scan"
                 />
@@ -289,8 +297,8 @@ export default function Hero() {
 
           {/* ============ RIGHT COLUMN: CLEAN 3D DEVICE SHOWCASE (WITHOUT FLOATING BADGES) ============ */}
           <motion.div 
-            initial={{ opacity: 0, y: 25, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
+            initial={false}
+            animate={mounted ? { opacity: 1, y: 0, scale: 1 } : undefined}
             transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
             className="lg:col-span-6 xl:col-span-7 relative flex items-center justify-center lg:justify-end"
           >
@@ -299,10 +307,10 @@ export default function Hero() {
 
             {/* Container for the devices image with smooth infinite floating animation */}
             <motion.div 
-              animate={{ 
+              animate={mounted ? { 
                 y: [-10, 10, -10],
                 rotate: [-0.3, 0.3, -0.3]
-              }}
+              } : undefined}
               transition={{ 
                 duration: 5, 
                 repeat: Infinity, 

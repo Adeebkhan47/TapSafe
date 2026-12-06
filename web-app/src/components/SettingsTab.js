@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { 
-  User, 
-  Key, 
-  Bell, 
-  ShieldAlert, 
-  Sliders, 
-  Globe, 
+import {
+  User,
+  Key,
+  Bell,
+  ShieldAlert,
+  Sliders,
+  Globe,
   CreditCard,
   Copy,
   Check,
@@ -18,8 +18,8 @@ import {
 
 export default function SettingsTab() {
   const [activeSubTab, setActiveSubTab] = useState("profile");
-  const [profileName, setProfileName] = useState("Anmol Malviya");
-  const [profileEmail, setProfileEmail] = useState("anmol@phishshield.com");
+  const [profileName, setProfileName] = useState("Adeeb ur Rehman");
+  const [profileEmail, setProfileEmail] = useState("adeebkhan8674@gmail.com");
   const [apiKey, setApiKey] = useState("ps_live_8F3a0dB2kL9s7Q6eP1mR5tW9uV4yX");
   const [showKey, setShowKey] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -58,7 +58,7 @@ export default function SettingsTab() {
 
   return (
     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col md:flex-row min-h-[500px]">
-      
+
       {/* Settings Navigation Column */}
       <div className="w-full md:w-60 border-r border-slate-200 bg-slate-50/50 p-4 space-y-1">
         <span className="text-[9px] uppercase font-bold tracking-wider text-text-muted px-4 block mb-3">SYSTEM PREFERENCES</span>
@@ -68,11 +68,10 @@ export default function SettingsTab() {
             <button
               key={tab.id}
               onClick={() => setActiveSubTab(tab.id)}
-              className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold text-left transition-all ${
-                isActive 
-                  ? "bg-navy text-white shadow-sm" 
-                  : "text-text-secondary hover:text-navy hover:bg-slate-100"
-              }`}
+              className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold text-left transition-all ${isActive
+                ? "bg-navy text-white shadow-sm"
+                : "text-text-secondary hover:text-navy hover:bg-slate-100"
+                }`}
             >
               {tab.icon}
               {tab.label}
@@ -83,7 +82,7 @@ export default function SettingsTab() {
 
       {/* Settings Form Pane */}
       <div className="flex-1 p-6 sm:p-8">
-        
+
         {/* SUBTAB 1: ACCOUNT PROFILE */}
         {activeSubTab === "profile" && (
           <form onSubmit={handleSaveProfile} className="space-y-6 max-w-xl">
@@ -91,7 +90,7 @@ export default function SettingsTab() {
               <h3 className="font-heading font-bold text-sm text-navy">Account Credentials</h3>
               <p className="text-xs text-text-secondary mt-0.5">Manage details for console access and team administration.</p>
             </div>
-            
+
             <div className="space-y-4">
               <div>
                 <label className="text-[10px] uppercase font-bold text-text-secondary block mb-1.5">Full Name</label>
@@ -154,8 +153,8 @@ export default function SettingsTab() {
                       readOnly
                       className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-3 pr-10 text-xs font-mono text-text-primary outline-none"
                     />
-                    <button 
-                      onClick={() => setShowKey(!showKey)} 
+                    <button
+                      onClick={() => setShowKey(!showKey)}
                       className="absolute right-3.5 text-text-muted hover:text-navy p-0.5 rounded"
                     >
                       {showKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}

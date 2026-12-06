@@ -83,7 +83,7 @@ export default function SystemPage() {
         const res = await fetch("/api/history", { cache: "no-store" });
         if (res.ok) {
           const data = await res.json();
-          if (Array.isArray(data)) {
+          if (Array.isArray(data) && data.length > 0) {
             setScanHistory(data);
             localStorage.setItem("phishguard_live_history", JSON.stringify(data));
             return;
@@ -108,17 +108,17 @@ export default function SystemPage() {
     }
   }, []);
 
-  // Check online/offline status & trigger real-time polling every 4 seconds
+  // Check online/offline status & trigger real-time polling every 4 seconds (client-only after hydration)
   useEffect(() => {
     let isCancelled = false;
 
     const syncLiveHistory = async () => {
       try {
-        if (typeof window !== "undefined" && navigator.onLine) {
+        if (navigator.onLine) {
           const res = await fetch("/api/history", { cache: "no-store" });
           if (res.ok) {
             const data = await res.json();
-            if (Array.isArray(data) && !isCancelled) {
+            if (Array.isArray(data) && data.length > 0 && !isCancelled) {
               setScanHistory(data);
               localStorage.setItem("phishguard_live_history", JSON.stringify(data));
               return;
@@ -129,7 +129,7 @@ export default function SystemPage() {
         console.error("Failed to load live history from database:", e);
       }
 
-      if (typeof window !== "undefined" && !isCancelled) {
+      if (!isCancelled) {
         const saved = localStorage.getItem("phishguard_live_history");
         if (saved) {
           try {
@@ -144,35 +144,32 @@ export default function SystemPage() {
       }
     };
 
-    if (typeof window !== "undefined") {
-      setTimeout(() => {
-        if (!isCancelled) setIsOnline(navigator.onLine);
-      }, 0);
-
-      const handleOnline = () => {
-        setIsOnline(true);
+    Promise.resolve().then(() => {
+      if (!isCancelled) {
+        setIsOnline(navigator.onLine);
         syncLiveHistory();
-      };
-      const handleOffline = () => setIsOnline(false);
+      }
+    });
 
-      window.addEventListener("online", handleOnline);
-      window.addEventListener("offline", handleOffline);
-
-      // Initial async load
+    const handleOnline = () => {
+      setIsOnline(true);
       syncLiveHistory();
+    };
+    const handleOffline = () => setIsOnline(false);
 
-      // Live realtime sync: poll every 4 seconds for fresh scans from Mobile App
-      const liveInterval = setInterval(() => {
-        syncLiveHistory();
-      }, 4000);
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
 
-      return () => {
-        isCancelled = true;
-        window.removeEventListener("online", handleOnline);
-        window.removeEventListener("offline", handleOffline);
-        clearInterval(liveInterval);
-      };
-    }
+    const liveInterval = setInterval(() => {
+      syncLiveHistory();
+    }, 4000);
+
+    return () => {
+      isCancelled = true;
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+      clearInterval(liveInterval);
+    };
   }, []);
 
   // Web Audio Success Beep
@@ -270,7 +267,12 @@ export default function SystemPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(newHistoryItem),
       })
-        .then(() => fetchLiveHistory())
+        .then((r) => (r.ok ? r.json() : null))
+        .then((saved) => {
+          if (saved && saved._id && !String(saved._id).startsWith("local-")) {
+            fetchLiveHistory();
+          }
+        })
         .catch((e) => console.error("Failed to save to database:", e));
     }
 

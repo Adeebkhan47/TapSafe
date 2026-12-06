@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import net from 'node:net';
 import dns from 'node:dns/promises';
 import { spawn } from 'node:child_process';
 import { isPrivateOrReservedIP, redactSensitiveUrl } from '../middleware/urlValidation.js';
@@ -260,7 +261,7 @@ export async function evaluateWorkerEgress({ requestUrl, labOrigin, mode = 'lab_
     host.endsWith('.localhost') ||
     host.endsWith('.local') ||
     host.endsWith('.internal') ||
-    isPrivateOrReservedIP(host)
+    (net.isIP(host) && isPrivateOrReservedIP(host))
   ) {
     return { allowed: false, reason: `Private or reserved destination blocked (${host})` };
   }

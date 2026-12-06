@@ -108,6 +108,21 @@ test('Sandbox Egress Policy: lab_only permits only /api/lab-fixtures/* on labOri
     const decision = await evaluateWorkerEgress({ requestUrl: url, labOrigin, mode: 'lab_only' });
     assert.equal(decision.allowed, false, `Expected ${url} to be blocked`);
   }
+
+  // Public mode must still block IP literals/localhost without treating domain names as IPs
+  const publicIpAllowed = await evaluateWorkerEgress({
+    requestUrl: 'https://8.8.8.8/',
+    labOrigin,
+    mode: 'public_egress_filtered'
+  });
+  assert.equal(publicIpAllowed.allowed, true);
+
+  const privateIpBlocked = await evaluateWorkerEgress({
+    requestUrl: 'http://127.0.0.1:3000/',
+    labOrigin,
+    mode: 'public_egress_filtered'
+  });
+  assert.equal(privateIpBlocked.allowed, false);
 });
 
 test('Sandbox Manager: fails closed on arbitrary public URLs while lab-only mode is active', async () => {

@@ -95,18 +95,28 @@ export default function AnalyticsTab({ scanHistory = [] }) {
   }, []);
 
   const summary = useMemo(() => {
-    return data?.summary || {
-      totalScans: scanHistory.length,
-      safeCount: 0,
-      suspiciousCount: 0,
-      dangerousCount: 0,
-      threatsCount: 0,
+    const dbSummary = data?.summary;
+    if (dbSummary && dbSummary.totalScans > 0) {
+      return dbSummary;
+    }
+    const safeCount = scanHistory.filter((h) => h.rating === "SAFE").length;
+    const suspiciousCount = scanHistory.filter((h) => h.rating === "SUSPICIOUS").length;
+    const dangerousCount = scanHistory.filter(
+      (h) => h.rating === "DANGEROUS" || h.rating === "MALICIOUS"
+    ).length;
+    const total = scanHistory.length;
+    return {
+      totalScans: total,
+      safeCount,
+      suspiciousCount,
+      dangerousCount,
+      threatsCount: suspiciousCount + dangerousCount,
       androidScans: 0,
       androidPercentage: 0,
-      webScans: 0,
-      webPercentage: 0
+      webScans: total,
+      webPercentage: total > 0 ? 100 : 0,
     };
-  }, [data, scanHistory.length]);
+  }, [data, scanHistory]);
 
   // Device Source Analytics (Dynamic calculation from real unified history or database telemetry)
   const sourceStats = useMemo(() => {

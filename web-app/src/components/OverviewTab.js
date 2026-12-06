@@ -53,9 +53,10 @@ export default function OverviewTab({
   setUrlInput, 
   handleCheckUrl 
 }) {
-  const [nowTimestamp, setNowTimestamp] = useState(() => Date.now());
+  const [nowTimestamp, setNowTimestamp] = useState(null);
 
   useEffect(() => {
+    Promise.resolve().then(() => setNowTimestamp(Date.now()));
     const interval = setInterval(() => setNowTimestamp(Date.now()), 30000);
     return () => clearInterval(interval);
   }, []);
@@ -146,7 +147,7 @@ export default function OverviewTab({
     if (!scanHistory || scanHistory.length === 0) return [];
     return scanHistory.slice(0, 5).map((item, idx) => {
       let timeAgo = item.timeAgo || item.time || item.date;
-      if (item.createdAt) {
+      if (item.createdAt && nowTimestamp) {
         const diffMs = nowTimestamp - new Date(item.createdAt).getTime();
         const diffMin = Math.floor(diffMs / 60000);
         if (diffMin < 1) timeAgo = "Just now";
@@ -428,41 +429,43 @@ export default function OverviewTab({
 
               {/* Area Chart */}
               <div className="h-36 w-full -ml-3">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart
-                    data={timelineData}
-                    margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
-                  >
-                    <defs>
-                      <linearGradient id="origTimelineGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#1463FF" stopOpacity={0.25} />
-                        <stop offset="95%" stopColor="#1463FF" stopOpacity={0.01} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-                    <XAxis 
-                      dataKey="time" 
-                      axisLine={false} 
-                      tickLine={false} 
-                      tick={{ fill: "#94A3B8", fontSize: 10 }}
-                    />
-                    <YAxis 
-                      axisLine={false} 
-                      tickLine={false} 
-                      tick={{ fill: "#94A3B8", fontSize: 10 }}
-                      allowDecimals={false}
-                    />
-                    <Tooltip content={<CustomTimelineTooltip />} />
-                    <Area
-                      type="monotone"
-                      dataKey="scans"
-                      stroke="#1463FF"
-                      strokeWidth={2.5}
-                      fillOpacity={1}
-                      fill="url(#origTimelineGradient)"
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
+                {nowTimestamp !== null && (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart
+                      data={timelineData}
+                      margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+                    >
+                      <defs>
+                        <linearGradient id="origTimelineGradient" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#1463FF" stopOpacity={0.25} />
+                          <stop offset="95%" stopColor="#1463FF" stopOpacity={0.01} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
+                      <XAxis 
+                        dataKey="time" 
+                        axisLine={false} 
+                        tickLine={false} 
+                        tick={{ fill: "#94A3B8", fontSize: 10 }}
+                      />
+                      <YAxis 
+                        axisLine={false} 
+                        tickLine={false} 
+                        tick={{ fill: "#94A3B8", fontSize: 10 }}
+                        allowDecimals={false}
+                      />
+                      <Tooltip content={<CustomTimelineTooltip />} />
+                      <Area
+                        type="monotone"
+                        dataKey="scans"
+                        stroke="#1463FF"
+                        strokeWidth={2.5}
+                        fillOpacity={1}
+                        fill="url(#origTimelineGradient)"
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                )}
               </div>
 
               {/* List of Recent Scans (Pure Live Data) */}

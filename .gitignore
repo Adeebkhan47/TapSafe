@@ -35,18 +35,6 @@ web-app/out/
 # TypeScript & Metadata
 *.tsbuildinfo
 next-env.d.ts
-
-# Android Build & IDE files
-/android-app/.gradle/
-/android-app/app/build/
-/android-app/build/
-/android-app/local.properties
-/android-app/.idea/caches/
-/android-app/.idea/deploymentTargetSelector.xml
-/android-app/.idea/runConfigurations.xml
-*.apk
-*.aab
-
 # Python Virtual Environments & Bytecode
 __pycache__/
 *.py[cod]
@@ -83,3 +71,7 @@ ml-service/models/trained/
 .vscode/
 .idea/
 .update
+
+/presentation-assets
+TapSafe_Project_Presentation_Dossier.docx
+TapSafe_Project_Presentation_Dossier.pdf
